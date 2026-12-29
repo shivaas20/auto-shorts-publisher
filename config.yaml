@@ -1,0 +1,60 @@
+# Auto Shorts & Reels Publisher Configuration (Hindi Audio + Hinglish/English Captions)
+
+channel:
+  niche: "Mind-blowing science, tech & everyday psychology facts for Indian audience"
+  audience: "Curious 18-35 year old Indian viewers watching YouTube Shorts and Instagram Reels"
+  tone: "Punchy, energetic, conversational, hook-first"
+  audio_language: "Hindi (Devanagari script for natural TTS pronunciation)"
+  caption_style: "Hinglish or English (Latin script, crisp and easy to read on screen)"
+  target_duration_seconds: 35
+
+topics_pool:
+  - "Kamre mein jaate hi kaam kyu bhool jaate hain (Doorway Effect)"
+  - "Einstein ke bina phone ka GPS kyu fail ho jayega"
+  - "Airplane ki windows gol aur chhota hole kyu hota hai"
+  - "Thandi cheez khaane se brain freeze kyu hota hai"
+  - "Octopus ke paas 3 dil aur neela khoon kyu hota hai"
+  - "Shazam sirf 2 second mein gaana kaise pehchan leta hai"
+  - "Raat ko phone ki light neend kaise kharab karti hai"
+
+voice:
+  # Natural free Hindi Edge-TTS voices:
+  # hi-IN-MadhurNeural (Male, punchy narrator)
+  # hi-IN-SwaraNeural  (Female, crisp energetic narrator)
+  name: "hi-IN-MadhurNeural"
+  fallback_lang: "hi"
+  rate: "+6%"
+  pitch: "+0Hz"
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  max_duration_seconds: 58
+  words_per_caption: 3
+  font_name: "DejaVu Sans"
+  font_size: 72
+  caption_margin_v: 430
+  primary_color: "&H00FFFFFF"     # White (ASS BBGGRR)
+  highlight_color: "&H003CE6FF"   # Warm gold/yellow (ASS BBGGRR)
+  outline_color: "&H00101010"
+  bg_music_path: "assets/bg_music.mp3"
+  bg_music_volume: 0.12
+
+publishing:
+  youtube:
+    enabled: true
+    category_id: "27"             # 27 = Education, 28 = Science & Tech, 22 = People & Blogs
+    privacy_status: "private"     # Change to "public" when ready
+    default_tags:
+      - "shorts"
+      - "hindifacts"
+      - "factsinhindi"
+      - "science"
+      - "psychology"
+      - "didyouknow"
+  instagram:
+    enabled: true
+    share_to_feed: true
+    max_poll_attempts: 30
+    poll_interval_seconds: 10
