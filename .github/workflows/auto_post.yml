@@ -1,0 +1,86 @@
+name: Auto Create & Post Shorts/Reels
+
+on:
+  schedule:
+    # Runs daily at 12:30 UTC (6:00 PM IST). Adjust cron as needed.
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional custom video topic (leave blank to pick from config.yaml)"
+        required: false
+        type: string
+      dry_run:
+        description: "Dry run only (generate MP4 without posting)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write  # Needed only if using temp GitHub Release assets for Instagram Graph API
+
+jobs:
+  create-and-post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install FFmpeg & fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core espeak-ng
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run video pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY_STATUS: ${{ vars.YOUTUBE_PRIVACY_STATUS || 'private' }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+          DRY_RUN_VAR: ${{ vars.DRY_RUN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TOPIC: ${{ inputs.topic }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            export DRY_RUN="${DRY_RUN_INPUT:-true}"
+          else
+            export DRY_RUN="${DRY_RUN_VAR:-true}"
+          fi
+          TOPIC_ARG=()
+          if [ -n "$INPUT_TOPIC" ]; then
+            TOPIC_ARG=(--topic "$INPUT_TOPIC")
+          fi
+          python -m src.main "${TOPIC_ARG[@]}"
+
+      - name: Upload generated MP4 & manifest as artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generated-short-${{ github.run_id }}
+          path: |
+            output/*/final_short.mp4
+            output/*/manifest.json
+            output/*/work/captions.srt
+          retention-days: 7
